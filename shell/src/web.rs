@@ -264,6 +264,7 @@ fn services(originals: Originals, backend: Option<Backend>, files: Files, frozen
         pick_folder: None,
         // 默认暗黑主题：Appearance=Auto 时也恒报 Dark（用户仍可在 Settings ▸ Appearance 里改）。
         system_theme: Some(Box::new(|_ctx: &egui::Context| Some(egui::Theme::Dark))),
+        ..Services::default()
     }
 }
 
@@ -463,7 +464,7 @@ impl WebApp {
     /// Construct the web app from the boot options: install originals and open the library from
     /// browser storage (a read failure starts an empty session and a blocking `LibraryProblem`),
     /// load the stored UI state, start render workers and the optional benchmark.
-    fn new(cc: &eframe::CreationContext<'_>, boot: Boot, chinese_font: Vec<u8>) -> Self {
+    fn new(cc: &eframe::CreationContext<'_>, boot: Boot, chinese_font: Vec<u8>) -> Result<Self, String> {
         let Boot { opts, backend, files, index, lib_dir, load_error } = boot;
         let originals = Originals::default();
         let t = perf_now();
@@ -517,6 +518,7 @@ impl WebApp {
         let frozen = Rc::new(Cell::new(read_failed));
         let mut app = LightcraftApp::new(session, services(originals.clone(), backend.clone(), files.clone(), frozen.clone(), cc.egui_ctx.clone()))
             .with_chinese_font(chinese_font);
+        app.try_install_framework(&cc.egui_ctx)?;
         let ui_written = files.get("ui.json").unwrap_or_default();
         // an arrangement from an older docking version starts again from the default
         let mut saved = serde_json::from_slice::<serde_json::Value>(&ui_written).unwrap_or_default();
@@ -550,7 +552,7 @@ impl WebApp {
         log::info!("lightcraft: {n} render workers");
         CTX.with(|c| *c.borrow_mut() = Some(cc.egui_ctx.clone()));
         let origin = lightcraft_ui_egui::monotonic_ms();
-        WebApp {
+        Ok(WebApp {
             app,
             originals,
             files,
@@ -565,7 +567,7 @@ impl WebApp {
             title: String::new(),
             last_save: 0.0,
             ui_written,
-        }
+        })
     }
 
     /// 跟随宿主语言：首帧与宿主切换语言后的下一帧，把宿主 locale 写进 `ui.language`。
@@ -886,7 +888,7 @@ pub fn start() {
         let boot = boot(opts).await;
         let runner = eframe::WebRunner::new();
         let r = runner
-            .start(canvas, eframe::WebOptions::default(), Box::new(move |cc| Ok(Box::new(WebApp::new(cc, boot, chinese_font)))))
+            .start(canvas, eframe::WebOptions::default(), Box::new(move |cc| Ok(Box::new(WebApp::new(cc, boot, chinese_font)?))))
             .await;
         match r {
             Ok(()) => {

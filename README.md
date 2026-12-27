@@ -57,6 +57,7 @@ universal dylib。native 产物不进 git，由 `release-plugin.yml` 的跨平�
 
 | 插件版本 | 上游标签 | 上游提交 | 打包日期 |
 | --- | --- | --- | --- |
+| 0.1.7 | main | `189649f6b42843a3a7377b3ec07ecb1056f53492` | 2026-12-27 |
 | 0.1.4 | v0.14.0 | `03c88c166c054c009db2a47187d59991f6232b85` | 2026-10-27 |
 | 0.1.3 | v0.9.1 | `4f0b110bcbd2e350c6d97b47f1d824c2222295c4` | 2026-10-24 |
 | 0.1.2 | v0.9.1 | `4f0b110bcbd2e350c6d97b47f1d824c2222295c4` | 2026-10-21 |
@@ -79,7 +80,7 @@ node scripts/pack-plugin.mjs        # 打 .oplg（配合 verify-plugin.mjs 校�
 
 详细约定见 [AGENTS.md](./AGENTS.md)。
 
-## 当前移植快照（2026-11-25）
+## 当前移植快照（2026-12-27）
 
-当前 `upstream.pin` 固定到 [`ddc0eef377a7`](https://github.com/storytold/lightcraft/commit/ddc0eef377a771a51f3574f8c26ef75be12c7aab)。
-本次同步包含上游自 `f3aa598c697f` 之后的更新；插件发布版本维持不变，发布时再记录发行版本。
+插件 0.1.7 使用上游 0.24.0（`upstream.pin`：[`189649f6b428`](https://github.com/storytold/lightcraft/commit/189649f6b42843a3a7377b3ec07ecb1056f53492)）。
+适配新版服务配置及界面初始化，保留图库、照片导入和导出集成。
